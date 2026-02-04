@@ -6,7 +6,6 @@ Main application initialization and configuration.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-
 from .config import get_settings
 from .database import create_db_and_tables
 from .api.routes import health, tasks, auth, chat
