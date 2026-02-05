@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+data:
+  # Add any non-sensitive configuration values here
+  PYTHONPATH: "/app:/app/src"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-config
+data:
+  # Add any non-sensitive configuration values here
+  PORT: "3000"
+  NODE_ENV: "production"
