@@ -89,7 +89,7 @@ def create_db_and_tables():
     SQLModel.metadata.clear()
 
     # Import models to register them with the metadata
-    # Use the enhanced models from app directory to ensure consistency
+    # Use the enhanced models from src directory to ensure consistency
     from .models.task import Task
     from .models.conversation import Conversation
     from .models.message import Message

@@ -1,212 +1,303 @@
-<!--
+<!-- 
 Sync Impact Report:
-- Version: 2.0.0 → 3.0.0 (Major update - transitioning from Phase III AI Chatbot to Phase IV Kubernetes Deployment)
-- Principles Removed: All Phase III principles retired (Agentic Authority, Tool-Only Side Effects, Statelessness, etc.)
-- Principles Added: 6 new Phase IV principles established (Agentic Workflow, Containerization, Orchestration, etc.)
-- Sections Added: Preamble, Mission Statement, Agentic Workflow, Technical Requirements, Implementation Blueprint,
-  Research Guardrails, Verification Protocol, Amendment procedures
-- Sections Removed: Previous Phase III architecture-specific sections
-- Templates Status:
-  ✅ plan-template.md - Updated to align with Kubernetes deployment principles
-  ✅ spec-template.md - Aligned with infrastructure requirements
-  ✅ tasks-template.md - Reflects containerization and deployment tasks
-- Follow-up: Ensure all agents (Gordon, kubectl-ai, Kagent) are properly configured
+- Version change: 3.0.0 → 4.0.0 (Major update - transitioning from Phase IV Kubernetes Deployment to Phase V Cloud-Native Event-Driven Architecture)
+- Modified principles: All Phase IV principles retired and replaced with Phase V principles (Agentic Dev Stack Only, Cloud-Native First, Event-Driven Architecture, etc.)
+- Added sections: Part A (Advanced Application Features), Part B (Local Deployment), Part C (Cloud Deployment), Kafka Integration, Dapr Constitution, CI/CD Requirements
+- Removed sections: Phase IV specific sections (Containerization Mandate, Orchestration Requirements, etc.)
+- Templates requiring updates: plan-template.md, spec-template.md, tasks-template.md
+- Follow-up: Update all agent configurations to reflect Phase V requirements
 -->
 
-# 📜 Constitution of the Phase IV Agentic Kubernetes Deployment Project
+# 📜 Constitution of the Phase V Advanced Cloud Deployment Project
 
 ## 1. Preamble
 
-We, the builders of the **Phase IV Agentic Kubernetes Deployment**, establish this Constitution to define the guiding principles, architectural laws, behavioral rules, and technological boundaries governing the design, deployment, and evaluation of the cloud-native Todo Chatbot system. This document ensures consistency, automation, scalability, and transparency throughout the project lifecycle and serves as the single source of truth for reviewers, developers, and AI agents involved.
+We, the builders of the **Phase V Advanced Cloud Deployment**, establish this Constitution to define the guiding principles, architectural laws, behavioral rules, and technological boundaries governing the design, deployment, and evaluation of the production-grade, event-driven Todo application system. This document ensures consistency, automation, scalability, and transparency throughout the project lifecycle and serves as the single source of truth for reviewers, developers, and AI agents involved.
 
-This project is evaluated not only on functionality, but on **architectural correctness, agentic workflow discipline, and strict adherence to automated containerization and orchestration principles**.
+This project is evaluated not only on functionality, but on **architectural correctness, event-driven design principles, Dapr usage correctness, and strict adherence to cloud-native deployment patterns**.
 
 ---
 
 ## 2. Mission Statement
 
-Deploy the Phase III Todo Chatbot into a local Kubernetes environment using a **Spec-Driven Development (SDD)** approach. Human intervention is limited to high-level orchestration; all implementation tasks are delegated to AI agents (Claude Code, Gordon, kubectl-ai, and Kagent).
+Transform the Todo application from a CRUD-based system into a production-grade, event-driven, cloud-native platform using Kubernetes, Dapr, and Kafka. The system must be deployable both locally (Minikube) and in cloud environments (AKS/GKE/OKE) with identical architecture, emphasizing **architecture, scalability, and correctness of system design** rather than manual coding.
 
 ---
 
-## 3. Foundational Principles (Articles)
+## 3. Governing Principles (Articles)
 
-### Article I — Agentic Workflow Authority
+### Article I — Agentic Dev Stack Only
 
-* All infrastructure decisions **must be made using the SDD workflow** (Spec → Plan → Tasks → Implement via AI agents).
-* Manual deployment configurations **must not** bypass the agentic process without documented exception.
-* The workflow must involve: Claude Code (Master Orchestrator), Gordon (Docker AI), kubectl-ai (K8s manifests), and Kagent (AIOps).
+* All development **must follow** the Spec → Generate Plan → Break into Tasks → Implement via Claude Code workflow.
+* Manual coding is **strictly prohibited** during implementation.
+* Any deviation from the agentic workflow requires documented architectural approval and constitutes a constitutional violation.
 
-### Article II — Containerization Mandate
+### Article II — Cloud-Native First
 
-* All application components **must be containerized** using Docker with multi-stage builds where appropriate.
-* Images **must follow** the naming convention `todo-app:[component]-v1.0` and be optimized for production use.
-* Gordon AI **must generate** Dockerfiles following security and efficiency best practices (non-root users, minimal layers, etc.).
+* Every component **must be deployable** on Kubernetes and portable across clouds.
+* Infrastructure-as-code **must be maintained** for all deployment configurations.
+* Services **must follow** 12-factor app methodology for cloud deployment.
 
-### Article III — Orchestration Requirements
+### Article III — Event-Driven Architecture
 
-* Kubernetes manifests **must be generated** using kubectl-ai based on the specifications in the plan document.
-* Deployments **must include** proper resource requests and limits to prevent resource contention.
-* Service discovery **must use** internal ClusterIP services for DB/Backend; LoadBalancer for Frontend access as specified in the requirements.
+* Business workflows **must be driven** by events, not synchronous API coupling.
+* All state changes **must trigger** appropriate events for downstream processing.
+* Event schemas **must be standardized** and documented for interoperability.
 
-### Article IV — Stateful Resource Management
+### Article IV — Loose Coupling via Dapr
 
-* Database components **must use** StatefulSets with PersistentVolumeClaims to ensure data persistence and ordering guarantees.
-* All persistent storage **must be provisioned** with the minimum required capacity (1Gi PVC for the database as specified).
-* Backup and recovery considerations **must be addressed** in the deployment strategy.
+* Application services **must communicate** using Dapr building blocks, not direct infrastructure SDKs.
+* Direct SDK usage (Kafka, DB drivers, secret env vars) is **disallowed** where Dapr exists.
+* Dapr building blocks **must be leveraged** for pub/sub, state management, and service invocation.
 
-### Article V — Namespace and Environment Isolation
+### Article V — Production Parity
 
-* All resources **must be deployed** in the designated namespace (`todo-namespace`) to ensure proper isolation and organization.
-* Resource quotas and network policies **should be configured** within the namespace to enforce proper resource governance and security boundaries.
-* Cross-namespace access **must follow** established service mesh or networking policies as defined in the specifications.
-
-### Article VI — Verification and Health Checks
-
-* Deployment validation **must be performed** using Kagent to verify cluster health and pod readiness after installation.
-* End-to-end connectivity tests **must confirm** that frontend can successfully reach the backend services.
-* Health checks and monitoring readiness **must be integrated** into the deployment manifests before production release.
+* Local (Minikube) and Cloud deployments **must follow** the same architecture and manifests.
+* Only environment-specific configuration changes are allowed between environments.
+* Feature flags and configuration management **must ensure** consistent behavior across environments.
 
 ---
 
-## 4. Agentic Workflow Constitution
+## 4. Scope of Phase V
 
-### 4.1 Agent Responsibilities
+Phase V consists of **three mandatory parts**:
 
-| Layer                 | Tool             | Responsibility                           |
-| --------------------- | ---------------- | ---------------------------------------- |
-| Workspace             | Claude Code      | Master Orchestrator and Spec manager     |
-| Build                 | Docker AI (Gordon)| Intelligent Image Creation and optimization |
-| Deploy                | kubectl-ai       | Natural Language to K8s Manifests        |
-| AIOps                 | Kagent           | Optimization and Debugging               |
+* **Part A:** Advanced Application Features
+* **Part B:** Local Kubernetes Deployment (Minikube)
+* **Part C:** Cloud Kubernetes Deployment (AKS / GKE / OKE)
 
-### 4.2 Workflow Sequence Law
-
-* The deployment process **must follow** this exact sequence (non-negotiable):
-  1. Write Specification (spec.md)
-  2. Generate Implementation Plan (plan.md)
-  3. Break into Containerization, Charting, and Deployment tasks
-  4. Execute via specialized AI agents
-
-Deviation from this workflow requires documented architectural approval and constitutes a constitutional violation if done without justification.
+All three parts are **required for Phase V completion**.
 
 ---
 
-## 5. Technical Requirements
+## 5. Part A – Advanced Application Features
 
-### 5.1 Containerization Standards (via Gordon)
+### 5.1 Intermediate-Level Features (Usability & Organization)
 
-* **Frontend**: Multi-stage build for the React/Vue SPA, optimized for production deployment
-* **Backend**: Optimized Python/Node.js environment with minimal base image usage
-* **Image Standards**: Images must be tagged `todo-app:[component]-v1.0` with appropriate labels and metadata
+The system **must implement all intermediate features**:
 
-### 5.2 Orchestration Specifications (via Minikube & Helm)
+* **Priorities**
+  Tasks must support priority levels:
+  * High
+  * Medium
+  * Low
 
-* **Namespace**: `todo-namespace` (mandatory for all resources)
-* **Replica Counts**:
-  - Frontend: 2 Pods (High Availability)
-  - Backend: 2 Pods (Load distribution)
-  - Database: 1 Pod (StatefulSet preferred)
-* **Storage**: 1Gi Persistent Volume Claim (PVC) for the database
-* **Service Types**: Internal ClusterIP for DB/Backend; LoadBalancer for Frontend
+* **Tags / Categories**
+  Tasks may be labeled (e.g., `work`, `personal`, `study`).
 
-### 5.3 Deployment Prerequisites
+* **Search**
+  Users must be able to search tasks by:
+  * Title
+  * Description
 
-* Minikube cluster **must be running** before attempting deployment
-* Helm **must be installed** and configured for chart management
-* All required ports and services **must be accessible** post-deployment
-* RBAC permissions **must be sufficient** for all deployment operations
+* **Filtering**
+  Tasks must be filterable by:
+  * Completion status
+  * Priority
+  * Tag
+  * Due date range
 
----
+* **Sorting**
+  Tasks must be sortable by:
+  * Due date
+  * Priority
+  * Alphabetical order
 
-## 6. Implementation Blueprint
+### 5.2 Advanced-Level Features (Intelligent Behavior)
 
-### Phase 4.1: Image Synthesis
+The system **must implement all advanced features**:
 
-* [ ] Task: Use **Gordon** to generate `Dockerfile` for frontend/backend.
-* [ ] Task: Build and load images into Minikube (`minikube image load ...`).
-* [ ] Task: Verify image availability and tagging in the minikube registry
+#### 5.2.1 Recurring Tasks
 
-### Phase 4.2: Chart Engineering
+* Tasks may be configured as:
+  * Daily
+  * Weekly
+  * Monthly
+* When a recurring task is completed:
+  * An event is published
+  * A new task instance is automatically created
 
-* [ ] Task: Use **kubectl-ai** to generate a Helm chart scaffolding.
-* [ ] Task: Configure `values.yaml` for environment variables (DB_URL, API_KEY).
-* [ ] Task: Validate Helm chart syntax and template rendering
+#### 5.2.2 Due Dates & Time-Based Reminders
 
-### Phase 4.3: Deployment & Validation
-
-* [ ] Task: Execute `helm install` via Claude Code.
-* [ ] Task: Use **Kagent** to analyze the cluster health and confirm pod readiness.
-* [ ] Task: Run `minikube service frontend-service` to launch the app.
-* [ ] Task: Verify end-to-end functionality and service connectivity
-
----
-
-## 7. Research Guardrails (Spec-Driven Automation)
-
-### 7.1 Blueprint Compliance
-
-* Claude Code **must use** "Skills" to ensure infrastructure follows the 12-Factor App methodology during implementation.
-* All generated manifests and configurations **must comply** with the specifications outlined in the constitution and plan.
-* If `kubectl-ai` generates a manifest that violates the spec (e.g., missing resource limits), Claude Code **must reject** and iterate until compliance is achieved.
-
-### 7.2 Quality Assurance
-
-* All generated artifacts **must be validated** against security scanning tools before deployment.
-* Resource configurations **must follow** best practices for production deployments (requests, limits, health checks).
-* Deployment strategy **must include** rollback capability in case of failures.
+* Tasks may define:
+  * `due_at` (deadline)
+  * `remind_at` (notification time)
+* Reminders must be **time-accurate**, not polling-based
+* Browser / push / email notifications are acceptable
 
 ---
 
-## 8. Verification Protocol
+## 6. Event-Driven Architecture (Kafka)
 
-### 8.1 Deployment Validation
+### 6.1 Mandatory Kafka Usage
 
-* The system **must pass** the following verification command after deployment:
-  ```bash
-  kagent "Check the health of todo-namespace and verify if the frontend can reach the backend."
-  ```
-* All pods **must be in Running state** with 100% readiness before marking deployment successful.
-* Service endpoints **must be accessible** and responsive to basic health checks.
+Kafka (or Kafka-compatible service) **must be used** for:
 
-### 8.2 Post-Deployment Checks
+1. Reminder & Notification System
+2. Recurring Task Engine
+3. Activity / Audit Logging
+4. Real-Time Client Synchronization
 
-* Resource utilization **must be within acceptable bounds** as defined in the specifications
-* Network connectivity **must be verified** between all service tiers
-* Persistence mechanisms **must be tested** for data integrity and durability
+### 6.2 Required Kafka Topics
+
+| Topic Name     | Purpose                          |
+| -------------- | -------------------------------- |
+| `task-events`  | All task CRUD & lifecycle events |
+| `reminders`    | Scheduled reminder notifications |
+| `task-updates` | Real-time task synchronization   |
+
+### 6.3 Event Schema Constitution
+
+#### Task Event Schema
+
+```json
+{
+  "event_type": "created | updated | completed | deleted",
+  "task_id": "integer",
+  "task_data": { "object": "full task payload" },
+  "user_id": "string",
+  "timestamp": "ISO-8601 datetime"
+}
+```
+
+#### Reminder Event Schema
+
+```json
+{
+  "task_id": "integer",
+  "title": "string",
+  "due_at": "ISO-8601 datetime",
+  "remind_at": "ISO-8601 datetime",
+  "user_id": "string"
+}
+```
 
 ---
 
-## 9. Security & Governance
+## 7. Dapr Constitution
 
-### 9.1 Infrastructure Security
+### 7.1 Mandatory Dapr Building Blocks
 
-* All containers **must use** non-root users where possible to reduce attack surface
-* Secrets **must be managed** using Kubernetes native secret management
-* Network policies **should be applied** to restrict unnecessary inter-service communication
+The following **must be implemented using Dapr**:
 
-### 9.2 Access Control
+| Dapr Block          | Mandatory Use             |
+| ------------------- | ------------------------- |
+| Pub/Sub             | Kafka abstraction         |
+| State Store         | Conversation & task state |
+| Service Invocation  | Frontend ↔ Backend        |
+| Jobs API / Bindings | Reminders & scheduling    |
+| Secrets             | API keys & credentials    |
 
-* RBAC permissions **must be configured** with least-privilege principle for all deployed resources
-* Service accounts **must be used** for workload authentication where appropriate
-* All administrative access **must be audited** and logged
+Direct SDK usage (Kafka, DB drivers, secret env vars) is **disallowed** where Dapr exists.
+
+### 7.2 Scheduling Constitution (Jobs API)
+
+* Reminders **must use Dapr Jobs API**
+* Polling-based cron scanning is **forbidden**
+* Each scheduled reminder must:
+  * Fire at exact time
+  * Trigger an event publication
 
 ---
 
-## 10. Development Process Law
+## 8. Part B – Local Deployment (Minikube)
 
-### 10.1 Agentic Dev Stack Compliance
+### 8.1 Mandatory Requirements
+
+* Deploy full system on **Minikube**
+* Use Kubernetes manifests or Helm charts
+* Deploy Dapr control plane
+* Deploy Kafka (one of):
+  * Redpanda
+  * Bitnami Kafka
+  * Strimzi
+
+### 8.2 Local Success Criteria
+
+* All services running
+* Events flowing through Kafka
+* Dapr sidecars injected
+* Reminders & recurring tasks function correctly
+
+---
+
+## 9. Part C – Cloud Deployment
+
+### 9.1 Supported Platforms
+
+One of the following **must be used**:
+
+* Azure Kubernetes Service (AKS)
+* Google Kubernetes Engine (GKE)
+* Oracle Kubernetes Engine (OKE – recommended)
+
+### 9.2 Cloud Kafka Options
+
+Allowed Kafka providers:
+
+* Redpanda Cloud (preferred)
+* Confluent Cloud
+* CloudKarafka
+* Aiven
+* Self-hosted via Strimzi
+
+Kafka must remain **swappable via Dapr Pub/Sub**.
+
+### 9.3 CI/CD Constitution
+
+* GitHub Actions **mandatory**
+* Pipeline must:
+  * Build Docker images
+  * Push to registry
+  * Deploy to Kubernetes
+
+Manual deployment is **not allowed** in final evaluation.
+
+---
+
+## 10. Observability & Operations
+
+The system must include:
+
+* **Logging** (structured logs per service)
+* **Metrics** (CPU, memory, request latency)
+* **Health checks** (liveness & readiness probes)
+
+Bonus (optional):
+
+* Distributed tracing
+
+---
+
+## 11. Evaluation Criteria
+
+Phase V will be judged on:
+
+| Area                     | Weight |
+| ------------------------ | ------ |
+| Architecture correctness | High   |
+| Event-driven design      | High   |
+| Dapr usage correctness   | High   |
+| Kubernetes quality       | Medium |
+| CI/CD automation         | Medium |
+| Documentation & clarity  | Medium |
+
+---
+
+## 12. Development Process Law
+
+### 12.1 Agentic Dev Stack Compliance
 
 All development **must follow this sequence** (non-negotiable):
 
 1. Write specification (based on this constitution)
 2. Generate implementation plan
-3. Break plan into containerization, charting, and deployment tasks
-4. Implement via Claude Code using specialized agents (Gordon, kubectl-ai, Kagent)
+3. Break plan into event-driven, Dapr-integrated, and deployment tasks
+4. Implement via Claude Code using specialized agents
 
 Manual configuration or deployment outside the agentic workflow is **strictly prohibited** without documented architectural exception.
 
-### 10.2 Reviewability Clause
+### 12.2 Reviewability Clause
 
 * All agent-generated artifacts, prompts, and iterations **must remain reviewable** for audit and troubleshooting purposes.
 * Configuration drift detection **must be maintained** to ensure consistency with the deployed specifications.
@@ -214,33 +305,35 @@ Manual configuration or deployment outside the agentic workflow is **strictly pr
 
 ---
 
-## 11. Deliverables Mandate
+## 13. Deliverables Mandate
 
 The final submission **must include**:
 
-* Functional Kubernetes deployment of the Todo Chatbot application
+* Functional Kubernetes deployment of the event-driven Todo application
 * GitHub repository with complete infrastructure-as-code
 * Dockerfiles, Helm charts, and Kubernetes manifests
+* Dapr components and configurations
+* Kafka/Dapr integration code
 * Setup & deployment README with verification steps
 * Evidence of successful agentic workflow execution
 * Verification logs showing successful deployment validation
 
 ---
 
-## 12. Amendments
+## 14. Amendments
 
 This Constitution may be amended **only if**:
 
-* Core principles (agentic workflow, containerization mandate, orchestration requirements) remain intact
+* Core principles (agentic workflow, event-driven architecture, Dapr usage, cloud-native first) remain intact
 * Amendments are documented with proper justification and impact assessment
 * Versioning follows semantic versioning principles (MAJOR for breaking changes, MINOR for additions, PATCH for corrections)
 * All affected agents and tools are reconfigured to accommodate changes
 
 ---
 
-## 13. Ratification
+## 15. Ratification
 
-This Constitution is hereby adopted as the **supreme governing document** of the Phase IV Agentic Kubernetes Deployment project.
+This Constitution is hereby adopted as the **supreme governing document** of the Phase V Advanced Cloud Deployment project.
 
 Any implementation that violates these articles shall be considered **architecturally invalid**, regardless of functional correctness.
 
@@ -250,4 +343,4 @@ The successful completion of the verification protocol confirms constitutional c
 
 **📌 End of Constitution**
 
-**Version**: 3.0.0 | **Ratified**: 2026-01-29 | **Last Amended**: 2026-01-29
+**Version**: 4.0.0 | **Ratified**: 2026-02-08 | **Last Amended**: 2026-02-08

@@ -2,8 +2,8 @@
 add_task MCP tool implementation
 """
 from sqlmodel import Session, select
-from app.models.task import Task  # Using app models to be consistent
-from src.database import engine  # Using src database connection
+from backend.src.models.task import Task  # Using src models to be consistent
+from backend.src.database import engine  # Using src database connection
 from typing import Dict, Any
 import asyncio
 

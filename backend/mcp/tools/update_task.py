@@ -1,9 +1,9 @@
 """
 update_task MCP tool implementation
 """
-from sqlmodel import Session
-from app.models.task import Task  # Using app models to be consistent
-from src.database import engine  # Using src database connection
+from sqlmodel import Session, select
+from backend.src.models.task import Task  # Using src models to be consistent
+from backend.src.database import engine  # Using src database connection
 from typing import Dict, Any, Optional
 import asyncio
 
@@ -65,5 +65,4 @@ async def update_task(
 
 # Register the tool
 from .registry import register_tool
-from sqlmodel import select
 register_tool("update_task")(update_task)

@@ -1,0 +1,22 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: kafka-pubsub
+spec:
+  type: pubsub.kafka
+  version: v1
+  metadata:
+  - name: brokers
+    value: "localhost:9092"  # Update this to your Kafka broker address
+  - name: consumerGroup
+    value: "todo-app-consumer"
+  - name: authRequired
+    value: "false"
+  - name: saslUsername
+    value: ""
+  - name: saslPassword
+    value: ""
+  - name: maxMessageBytes
+    value: "1048576"
+  - name: consumeRetryInterval
+    value: "200ms"

@@ -1,41 +1,29 @@
-"""
-FastAPI Application
-Main application initialization and configuration.
-"""
-
-from fastapi import FastAPI
+from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from .config import get_settings
-from .database import create_db_and_tables
-from .api.routes import health, tasks, auth, chat
+
+from src.config import get_settings
+from src.database import create_db_and_tables
+from src.api.routes import (
+    health,
+    tasks,
+    auth,
+    chat,
+    recurring,
+    reminders,
+    tags,
+    task_events,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """
-    Application lifespan manager.
-    Handles startup and shutdown events.
-    """
-    # Startup: Create database tables (skip if tables already exist)
-    print("Checking database tables...")
-    try:
-        create_db_and_tables()
-        print("Database initialized successfully")
-    except Exception as e:
-        print(f"Warning: Table creation skipped (tables may already exist): {e}")
-        print("Continuing with existing database schema...")
-
+    create_db_and_tables()
     yield
 
-    # Shutdown: Cleanup if needed
-    print("Shutting down application...")
 
-
-# Get application settings
 settings = get_settings()
 
-# Initialize FastAPI application
 app = FastAPI(
     title=settings.api_title,
     version=settings.api_version,
@@ -43,30 +31,29 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Configure CORS middleware
+# 🔥 CORS MUST BE HERE — BEFORE ROUTERS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=["http://localhost:3000"],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["*"],
-    max_age=600,
 )
 
-# Include routers
-app.include_router(health.router, tags=["Health"])
-app.include_router(auth.router, tags=["Authentication"])
-app.include_router(tasks.router, tags=["Tasks"])
-app.include_router(chat.router, prefix="", tags=["Chat"])  # Include chat routes with no prefix
+# 🔥 Preflight handler (critical for browser)
+@app.options("/{path:path}")
+async def options_handler(path: str):
+    return {}
 
+api_router = APIRouter()
 
-@app.get("/")
-async def root():
-    """Root endpoint with API information"""
-    return {
-        "message": "Phase II Todo Application API",
-        "version": settings.api_version,
-        "docs": "/docs",
-        "health": "/health"
-    }
+api_router.include_router(tasks.router)
+api_router.include_router(auth.router, prefix="/auth")
+api_router.include_router(recurring.router)
+api_router.include_router(reminders.router)
+api_router.include_router(tags.router)
+api_router.include_router(task_events.router)
+
+app.include_router(api_router, prefix="/api")
+app.include_router(chat.router)
+app.include_router(health.router)

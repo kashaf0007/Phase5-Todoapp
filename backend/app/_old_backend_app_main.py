@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from .routes.chat import router as chat_router
+from ..src.api.routes.tasks import router as tasks_router
 from .middleware.exception_handlers import handle_base_app_exception, handle_http_exception, handle_general_exception
 from .utils.exceptions import BaseAppException
 from fastapi.exceptions import RequestValidationError
@@ -41,8 +43,20 @@ app.add_exception_handler(StarletteHTTPException, handle_http_exception)
 app.add_exception_handler(RequestValidationError, handle_general_exception)
 app.add_exception_handler(Exception, handle_general_exception)
 
+# Configure CORS to allow frontend domain
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:3001", "https://todo-app-frontend.vercel.app"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # Include the chat router
 app.include_router(chat_router, prefix="/api/{user_id}", tags=["chat"])
+
+# Include the tasks router
+app.include_router(tasks_router)
 
 @app.get("/")
 def read_root():

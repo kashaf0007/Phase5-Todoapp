@@ -6,7 +6,8 @@
 import { getAuthToken, signOut } from "./auth-client";
 import type { Task, TaskCreate, TaskUpdate, TaskCompletionToggle } from "../types/task";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:7860";
+const API_BASE_URL = "http://localhost:8000";
+
 
 /**
  * Generic API request with JWT authentication
@@ -148,5 +149,13 @@ export const taskApi = {
       method: "PATCH",
       body: JSON.stringify(data),
     });
+  },
+
+  /**
+   * Search tasks (GET /api/{user_id}/tasks/search)
+   */
+  search: async (userId: string, searchTerm: string): Promise<Task[]> => {
+    const encodedSearchTerm = encodeURIComponent(searchTerm);
+    return apiRequest<Task[]>(`/api/${userId}/tasks/search?search_term=${encodedSearchTerm}`);
   },
 };

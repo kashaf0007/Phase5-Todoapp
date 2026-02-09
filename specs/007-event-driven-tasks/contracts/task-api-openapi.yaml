@@ -1,0 +1,571 @@
+openapi: 3.0.0
+info:
+  title: Event-Driven Task Management API
+  description: API for managing tasks with metadata, recurring patterns, and reminders in an event-driven system
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Local development server with Dapr sidecar
+
+paths:
+  /api/v1/tasks:
+    get:
+      summary: Get all tasks with optional filtering
+      parameters:
+        - name: status
+          in: query
+          description: Filter tasks by status (pending, in_progress, completed)
+          schema:
+            type: string
+            enum: [pending, in_progress, completed]
+        - name: priority
+          in: query
+          description: Filter tasks by priority (high, medium, low)
+          schema:
+            type: string
+            enum: [high, medium, low]
+        - name: tag
+          in: query
+          description: Filter tasks by tag
+          schema:
+            type: string
+        - name: due_after
+          in: query
+          description: Filter tasks with due date after this date
+          schema:
+            type: string
+            format: date-time
+        - name: due_before
+          in: query
+          description: Filter tasks with due date before this date
+          schema:
+            type: string
+            format: date-time
+        - name: user_id
+          in: query
+          required: true
+          description: User ID to filter tasks
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+    post:
+      summary: Create a new task with metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Invalid input
+
+  /api/v1/tasks/{id}:
+    get:
+      summary: Get a specific task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: Task not found
+    put:
+      summary: Update a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdateRequest'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Invalid input
+        '404':
+          description: Task not found
+    delete:
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Task deleted successfully
+        '404':
+          description: Task not found
+
+  /api/v1/tasks/{id}/complete:
+    post:
+      summary: Mark a task as completed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task marked as completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: Task not found
+
+  /api/v1/recurring:
+    post:
+      summary: Create a recurring task pattern
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringTaskPatternCreateRequest'
+      responses:
+        '201':
+          description: Recurring pattern created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTaskPattern'
+        '400':
+          description: Invalid input
+
+  /api/v1/recurring/{taskId}:
+    get:
+      summary: Get recurring pattern for a task
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Recurring pattern details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringTaskPattern'
+        '404':
+          description: Recurring pattern not found
+
+  /api/v1/reminders:
+    get:
+      summary: Get all reminders for a user
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          description: User ID to get reminders for
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of reminders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reminder'
+
+  /api/v1/reminders/test:
+    post:
+      summary: Test reminder functionality
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestReminderRequest'
+      responses:
+        '200':
+          description: Reminder test initiated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Reminder test initiated successfully"
+
+components:
+  schemas:
+    Task:
+      type: object
+      required:
+        - id
+        - title
+        - user_id
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the task
+          example: 1
+        title:
+          type: string
+          description: Title of the task
+          example: "Complete project proposal"
+        description:
+          type: string
+          description: Detailed description of the task
+          example: "Finish the project proposal document and send for review"
+        status:
+          type: string
+          enum: [pending, in_progress, completed]
+          description: Status of the task
+          example: "pending"
+        priority:
+          type: string
+          enum: [high, medium, low]
+          description: Priority level of the task
+          example: "high"
+        tags:
+          type: array
+          items:
+            type: string
+          description: Array of tags associated with the task
+          example: ["work", "important"]
+        due_at:
+          type: string
+          format: date-time
+          description: Date and time when the task is due
+          example: "2023-12-31T23:59:59Z"
+        remind_at:
+          type: string
+          format: date-time
+          description: Date and time when the user wants to be reminded
+          example: "2023-12-31T22:59:59Z"
+        user_id:
+          type: string
+          description: Identifier of the user who owns the task
+          example: "user123"
+        is_recurring:
+          type: boolean
+          description: Flag indicating if the task recurs
+          example: false
+        recurrence_pattern:
+          type: string
+          enum: [daily, weekly, monthly]
+          description: Pattern for recurrence if the task is recurring
+          example: "daily"
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when the task was created
+          example: "2023-12-01T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when the task was last updated
+          example: "2023-12-01T10:00:00Z"
+        completed_at:
+          type: string
+          format: date-time
+          description: Timestamp when the task was completed
+          example: "2023-12-01T15:30:00Z"
+
+    TaskCreateRequest:
+      type: object
+      required:
+        - title
+        - user_id
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: Title of the task
+          example: "Complete project proposal"
+        description:
+          type: string
+          description: Detailed description of the task
+          example: "Finish the project proposal document and send for review"
+        priority:
+          type: string
+          enum: [high, medium, low]
+          description: Priority level of the task
+          example: "high"
+        tags:
+          type: array
+          items:
+            type: string
+          description: Array of tags associated with the task
+          example: ["work", "important"]
+        due_at:
+          type: string
+          format: date-time
+          description: Date and time when the task is due
+          example: "2023-12-31T23:59:59Z"
+        remind_at:
+          type: string
+          format: date-time
+          description: Date and time when the user wants to be reminded
+          example: "2023-12-31T22:59:59Z"
+        user_id:
+          type: string
+          description: Identifier of the user who owns the task
+          example: "user123"
+        is_recurring:
+          type: boolean
+          description: Flag indicating if the task recurs
+          example: false
+        recurrence_pattern:
+          type: string
+          enum: [daily, weekly, monthly]
+          description: Pattern for recurrence if the task is recurring
+          example: "daily"
+
+    TaskUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: Updated title of the task
+          example: "Updated project proposal"
+        description:
+          type: string
+          description: Updated description of the task
+          example: "Updated project proposal document"
+        status:
+          type: string
+          enum: [pending, in_progress, completed]
+          description: Updated status of the task
+          example: "in_progress"
+        priority:
+          type: string
+          enum: [high, medium, low]
+          description: Updated priority level of the task
+          example: "medium"
+        tags:
+          type: array
+          items:
+            type: string
+          description: Updated array of tags associated with the task
+          example: ["work", "important", "urgent"]
+        due_at:
+          type: string
+          format: date-time
+          description: Updated date and time when the task is due
+          example: "2024-01-15T23:59:59Z"
+        remind_at:
+          type: string
+          format: date-time
+          description: Updated date and time when the user wants to be reminded
+          example: "2024-01-15T22:59:59Z"
+        is_recurring:
+          type: boolean
+          description: Updated flag indicating if the task recurs
+          example: true
+        recurrence_pattern:
+          type: string
+          enum: [daily, weekly, monthly]
+          description: Updated pattern for recurrence if the task is recurring
+          example: "weekly"
+
+    RecurringTaskPattern:
+      type: object
+      required:
+        - id
+        - task_id
+        - pattern_type
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the pattern
+          example: 1
+        task_id:
+          type: integer
+          description: Reference to the original task
+          example: 123
+        pattern_type:
+          type: string
+          enum: [daily, weekly, monthly]
+          description: Type of recurrence
+          example: "daily"
+        interval:
+          type: integer
+          description: Interval for recurrence (every N days/weeks/months)
+          default: 1
+          example: 1
+        ends_on:
+          type: string
+          format: date-time
+          description: Date when the recurrence should end
+          example: "2024-12-31T23:59:59Z"
+        occurrences:
+          type: integer
+          description: Number of occurrences before stopping
+          example: 10
+        exceptions:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Specific dates when the recurrence should not happen
+          example: ["2024-01-01", "2024-12-25"]
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when the pattern was created
+          example: "2023-12-01T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when the pattern was last updated
+          example: "2023-12-01T10:00:00Z"
+
+    RecurringTaskPatternCreateRequest:
+      type: object
+      required:
+        - task_id
+        - pattern_type
+      properties:
+        task_id:
+          type: integer
+          description: Reference to the original task
+          example: 123
+        pattern_type:
+          type: string
+          enum: [daily, weekly, monthly]
+          description: Type of recurrence
+          example: "daily"
+        interval:
+          type: integer
+          description: Interval for recurrence (every N days/weeks/months)
+          default: 1
+          example: 1
+        ends_on:
+          type: string
+          format: date-time
+          description: Date when the recurrence should end
+          example: "2024-12-31T23:59:59Z"
+        occurrences:
+          type: integer
+          description: Number of occurrences before stopping
+          example: 10
+        exceptions:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Specific dates when the recurrence should not happen
+          example: ["2024-01-01", "2024-12-25"]
+
+    Reminder:
+      type: object
+      required:
+        - id
+        - task_id
+        - user_id
+        - scheduled_time
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          description: Unique identifier for the reminder
+          example: 1
+        task_id:
+          type: integer
+          description: Reference to the task
+          example: 123
+        user_id:
+          type: string
+          description: Identifier of the user who owns the task
+          example: "user123"
+        scheduled_time:
+          type: string
+          format: date-time
+          description: Time when the reminder should be sent
+          example: "2023-12-31T09:00:00Z"
+        sent:
+          type: boolean
+          description: Flag indicating if the reminder was sent
+          default: false
+          example: false
+        sent_at:
+          type: string
+          format: date-time
+          description: Timestamp when the reminder was actually sent
+          example: "2023-12-31T09:00:05Z"
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when the reminder was created
+          example: "2023-12-30T08:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when the reminder was last updated
+          example: "2023-12-30T08:00:00Z"
+
+    TestReminderRequest:
+      type: object
+      required:
+        - task_id
+        - user_id
+        - scheduled_time
+      properties:
+        task_id:
+          type: integer
+          description: Reference to the task
+          example: 123
+        user_id:
+          type: string
+          description: Identifier of the user who owns the task
+          example: "user123"
+        scheduled_time:
+          type: string
+          format: date-time
+          description: Time when the reminder should be sent
+          example: "2023-12-31T09:00:00Z"

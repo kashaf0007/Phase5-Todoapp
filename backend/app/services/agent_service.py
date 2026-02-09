@@ -6,9 +6,9 @@ import asyncio
 import re
 from sqlmodel import Session, select
 
-# Import using relative imports - fix the path
-from ...mcp.server import get_mcp_server
-from ...src.models.user import User
+# Import using absolute imports to avoid relative import issues
+from backend.mcp.server import get_mcp_server
+from backend.src.models.user import User
 from .database import engine
 
 class AgentService:

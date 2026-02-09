@@ -1,7 +1,7 @@
 'use client';
 
 import { AuthGuard } from "../components/AuthGuard";
-import { TaskList } from "../components/TaskList";
+import { EnhancedTaskList } from "../components/EnhancedTaskList";
 
 export default function TasksPageClient() {
   return (
@@ -10,7 +10,7 @@ export default function TasksPageClient() {
         <header className="tasks-header px-4">
           <h1 className="text-3xl md:text-4xl font-bold text-white">Welcome To Your Task</h1>
         </header>
-        <TaskList />
+        <EnhancedTaskList />
       </div>
     </AuthGuard>
   );
